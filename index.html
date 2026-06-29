@@ -6,9 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -23,15 +21,8 @@ header {
   padding: 24px;
 }
 
-header h1 {
-  margin: 0;
-  font-size: 30px;
-}
-
-header p {
-  margin: 6px 0 0;
-  opacity: 0.9;
-}
+header h1 { margin: 0; font-size: 30px; }
+header p { margin: 6px 0 0; opacity: 0.9; }
 
 .topbar {
   display: flex;
@@ -42,9 +33,10 @@ header p {
   padding: 18px 24px;
 }
 
-.tabs {
+.tabs, .actions {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .tab {
@@ -72,21 +64,13 @@ button {
   color: white;
 }
 
-button:hover {
-  background: #1d4ed8;
-}
+button:hover { background: #1d4ed8; }
 
-.secondary {
-  background: #374151;
-}
+.secondary { background: #374151; }
+.danger { background: #dc2626; }
+.success { background: #16a34a; }
 
-.danger {
-  background: #dc2626;
-}
-
-.container {
-  padding: 0 24px 24px;
-}
+.container { padding: 0 24px 24px; }
 
 .board {
   display: flex;
@@ -96,7 +80,7 @@ button:hover {
 }
 
 .column {
-  min-width: 285px;
+  min-width: 290px;
   background: #e5e7eb;
   border-radius: 18px;
   padding: 14px;
@@ -104,7 +88,7 @@ button:hover {
 }
 
 .column h2 {
-  font-size: 16px;
+  font-size: 15px;
   text-align: center;
   margin: 4px 0 14px;
 }
@@ -120,10 +104,6 @@ button:hover {
   border-left: 6px solid #2563eb;
 }
 
-.card:active {
-  cursor: grabbing;
-}
-
 .card::before {
   content: "";
   position: absolute;
@@ -133,7 +113,6 @@ button:hover {
   height: 26px;
   background: white;
   border-radius: 50%;
-  box-shadow: inset -2px 0 3px rgba(0,0,0,.08);
 }
 
 .card::after {
@@ -145,7 +124,6 @@ button:hover {
   height: 26px;
   background: white;
   border-radius: 50%;
-  box-shadow: inset 2px 0 3px rgba(0,0,0,.08);
 }
 
 .card h3 {
@@ -159,14 +137,27 @@ button:hover {
   margin: 4px 0;
 }
 
-.deadline-badge {
+.alert-badge {
   display: inline-block;
-  background: #fee2e2;
-  color: #991b1b;
-  padding: 4px 8px;
+  background: #dc2626;
+  color: white;
+  padding: 6px 10px;
   border-radius: 999px;
   font-size: 12px;
-  margin-top: 8px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.warning-badge {
+  background: #f97316;
+}
+
+.ok-badge {
+  background: #16a34a;
+}
+
+.gray-badge {
+  background: #6b7280;
 }
 
 .modal {
@@ -181,7 +172,7 @@ button:hover {
 
 .modal-content {
   background: white;
-  width: min(760px, 92vw);
+  width: min(780px, 92vw);
   max-height: 90vh;
   overflow-y: auto;
   padding: 22px;
@@ -204,20 +195,11 @@ input, select, textarea {
   font-size: 14px;
 }
 
-textarea {
-  min-height: 90px;
-}
+textarea { min-height: 90px; }
 
 label {
   font-size: 13px;
   font-weight: bold;
-}
-
-.actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
 }
 
 .deadline-list {
@@ -235,14 +217,10 @@ label {
   border-radius: 12px;
 }
 
-.hidden {
-  display: none;
-}
+.hidden { display: none; }
 
 @media(max-width: 700px) {
-  header h1 {
-    font-size: 24px;
-  }
+  header h1 { font-size: 24px; }
 }
 </style>
 </head>
@@ -251,7 +229,7 @@ label {
 
 <header>
   <h1>Contract and Proposal</h1>
-  <p>Manage bids, deadlines, subcontractors, submissions, and awarded contracts.</p>
+  <p>Track bids, subcontractors, deadlines, proposal submissions, and awarded contracts.</p>
 </header>
 
 <div class="topbar">
@@ -275,8 +253,8 @@ label {
 
   <div id="deadlineView" class="hidden">
     <div class="deadline-list">
-      <h2>Upcoming Deadlines</h2>
-      <p class="small">Sorted by proposal due date first.</p>
+      <h2>Upcoming Proposal Deadlines</h2>
+      <p class="small">Sorted by what is due first.</p>
       <div id="deadlineList"></div>
     </div>
   </div>
@@ -284,7 +262,7 @@ label {
 
 <div class="modal" id="addModal">
   <div class="modal-content">
-    <h2>Add Contract</h2>
+    <h2 id="formTitle">Add Contract</h2>
 
     <form id="contractForm">
       <div class="row">
@@ -307,9 +285,10 @@ label {
           <label>Status</label>
           <select id="status">
             <option>Interested</option>
-            <option>In Progress</option>
-            <option>Submitted</option>
-            <option>Won / Manage</option>
+            <option>Contacting Subcontractors</option>
+            <option>Creating Proposal</option>
+            <option>Submitted Proposal</option>
+            <option>Won & Managing</option>
             <option>No Longer Considering</option>
             <option>Completed</option>
           </select>
@@ -357,10 +336,10 @@ label {
       </div>
 
       <label>Notes</label>
-      <textarea id="notes" placeholder="Proposal notes, emails sent, submission notes, subcontractor quotes, invoice notes, requirements, etc."></textarea>
+      <textarea id="notes" placeholder="Proposal notes, emails sent, subcontractor quotes, submission notes, invoice notes, requirements, etc."></textarea>
 
       <div class="actions">
-        <button type="submit">Save Contract</button>
+        <button type="submit" id="saveButton">Save Contract</button>
         <button type="button" class="secondary" onclick="closeAddModal()">Cancel</button>
       </div>
     </form>
@@ -374,22 +353,33 @@ label {
 <script>
 const statuses = [
   "Interested",
-  "In Progress",
-  "Submitted",
-  "Won / Manage",
+  "Contacting Subcontractors",
+  "Creating Proposal",
+  "Submitted Proposal",
+  "Won & Managing",
   "No Longer Considering",
   "Completed"
 ];
 
 let contracts = JSON.parse(localStorage.getItem("contracts")) || [];
+let editingId = null;
+
+contracts = contracts.map(c => {
+  if (c.status === "In Progress") c.status = "Creating Proposal";
+  if (c.status === "Submitted") c.status = "Submitted Proposal";
+  if (c.status === "Won / Manage") c.status = "Won & Managing";
+  return c;
+});
+
+localStorage.setItem("contracts", JSON.stringify(contracts));
 
 const form = document.getElementById("contractForm");
 
 form.addEventListener("submit", function(e) {
   e.preventDefault();
 
-  const newContract = {
-    id: Date.now(),
+  const contractData = {
+    id: editingId || Date.now(),
     title: document.getElementById("title").value,
     solicitation: document.getElementById("solicitation").value,
     agency: document.getElementById("agency").value,
@@ -405,7 +395,13 @@ form.addEventListener("submit", function(e) {
     notes: document.getElementById("notes").value
   };
 
-  contracts.push(newContract);
+  if (editingId) {
+    contracts = contracts.map(c => c.id === editingId ? contractData : c);
+  } else {
+    contracts.push(contractData);
+  }
+
+  editingId = null;
   save();
   form.reset();
   closeAddModal();
@@ -470,7 +466,7 @@ function renderBoard() {
           <div class="small"><strong>Work:</strong> ${formatDate(c.startDate)} → ${formatDate(c.endDate)}</div>
           <div class="small"><strong>Sub:</strong> ${c.subName || "Not assigned"}</div>
           <div class="small"><strong>Profit:</strong> $${profit.toLocaleString()}</div>
-          ${deadlineBadge(c.dueDate)}
+          ${daysLeftBadge(c.dueDate)}
         `;
 
         col.appendChild(card);
@@ -489,7 +485,7 @@ function renderDeadlines() {
     .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
 
   if (sorted.length === 0) {
-    list.innerHTML = "<p>No deadlines entered yet.</p>";
+    list.innerHTML = "<p>No proposal deadlines entered yet.</p>";
     return;
   }
 
@@ -504,6 +500,7 @@ function renderDeadlines() {
       <p><strong>Agency:</strong> ${c.agency || "N/A"}</p>
       <p><strong>Work Period:</strong> ${formatDate(c.startDate)} → ${formatDate(c.endDate)}</p>
       <p><strong>Subcontractor:</strong> ${c.subName || "Not assigned"}</p>
+      <p>${daysLeftBadge(c.dueDate)}</p>
       <button onclick="openDetailModal(${c.id})">Open Details</button>
     `;
 
@@ -511,17 +508,22 @@ function renderDeadlines() {
   });
 }
 
-function deadlineBadge(dateStr) {
-  if (!dateStr) return "";
+function daysLeftBadge(dateStr) {
+  if (!dateStr) {
+    return `<span class="alert-badge gray-badge">No proposal due date</span>`;
+  }
 
   const today = new Date();
+  today.setHours(0,0,0,0);
+
   const due = new Date(dateStr + "T00:00:00");
   const diff = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
 
-  if (diff < 0) return `<span class="deadline-badge">Past due</span>`;
-  if (diff === 0) return `<span class="deadline-badge">Due today</span>`;
-  if (diff <= 7) return `<span class="deadline-badge">Due in ${diff} days</span>`;
-  return "";
+  if (diff < 0) return `<span class="alert-badge">Past due</span>`;
+  if (diff === 0) return `<span class="alert-badge">Due today</span>`;
+  if (diff <= 3) return `<span class="alert-badge">Submit in ${diff} day(s)</span>`;
+  if (diff <= 7) return `<span class="alert-badge warning-badge">Submit in ${diff} day(s)</span>`;
+  return `<span class="alert-badge ok-badge">${diff} days left</span>`;
 }
 
 function openDetailModal(id) {
@@ -532,6 +534,8 @@ function openDetailModal(id) {
 
   document.getElementById("detailContent").innerHTML = `
     <h2>🧩 ${c.title || "Untitled Contract"}</h2>
+
+    <p>${daysLeftBadge(c.dueDate)}</p>
 
     <p><strong>Status:</strong> ${c.status}</p>
     <p><strong>Solicitation Number:</strong> ${c.solicitation || "N/A"}</p>
@@ -564,6 +568,7 @@ function openDetailModal(id) {
     <p>${formatText(c.notes)}</p>
 
     <div class="actions">
+      <button class="success" onclick="editContract(${c.id})">Edit</button>
       <button class="danger" onclick="deleteContract(${c.id})">Delete</button>
       <button class="secondary" onclick="closeDetailModal()">Close</button>
     </div>
@@ -572,24 +577,45 @@ function openDetailModal(id) {
   document.getElementById("detailModal").style.display = "flex";
 }
 
-function showTab(tab) {
-  document.getElementById("boardView").classList.toggle("hidden", tab !== "board");
-  document.getElementById("deadlineView").classList.toggle("hidden", tab !== "deadlines");
+function editContract(id) {
+  const c = contracts.find(x => x.id === id);
+  if (!c) return;
 
-  document.querySelectorAll(".tab").forEach(btn => btn.classList.remove("active"));
+  editingId = id;
 
-  if (tab === "board") {
-    document.querySelectorAll(".tab")[0].classList.add("active");
-  } else {
-    document.querySelectorAll(".tab")[1].classList.add("active");
-  }
+  document.getElementById("formTitle").textContent = "Edit Contract";
+  document.getElementById("saveButton").textContent = "Update Contract";
+
+  document.getElementById("title").value = c.title || "";
+  document.getElementById("solicitation").value = c.solicitation || "";
+  document.getElementById("agency").value = c.agency || "";
+  document.getElementById("status").value = c.status || "Interested";
+  document.getElementById("dueDate").value = c.dueDate || "";
+  document.getElementById("startDate").value = c.startDate || "";
+  document.getElementById("endDate").value = c.endDate || "";
+  document.getElementById("value").value = c.value || "";
+  document.getElementById("cost").value = c.cost || "";
+  document.getElementById("subName").value = c.subName || "";
+  document.getElementById("subPhone").value = c.subPhone || "";
+  document.getElementById("subEmail").value = c.subEmail || "";
+  document.getElementById("notes").value = c.notes || "";
+
+  closeDetailModal();
+  openAddModal();
 }
 
 function openAddModal() {
+  if (!editingId) {
+    document.getElementById("formTitle").textContent = "Add Contract";
+    document.getElementById("saveButton").textContent = "Save Contract";
+    form.reset();
+  }
   document.getElementById("addModal").style.display = "flex";
 }
 
 function closeAddModal() {
+  editingId = null;
+  form.reset();
   document.getElementById("addModal").style.display = "none";
 }
 
@@ -602,6 +628,19 @@ function deleteContract(id) {
     contracts = contracts.filter(c => c.id !== id);
     closeDetailModal();
     save();
+  }
+}
+
+function showTab(tab) {
+  document.getElementById("boardView").classList.toggle("hidden", tab !== "board");
+  document.getElementById("deadlineView").classList.toggle("hidden", tab !== "deadlines");
+
+  document.querySelectorAll(".tab").forEach(btn => btn.classList.remove("active"));
+
+  if (tab === "board") {
+    document.querySelectorAll(".tab")[0].classList.add("active");
+  } else {
+    document.querySelectorAll(".tab")[1].classList.add("active");
   }
 }
 
