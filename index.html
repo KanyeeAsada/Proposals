@@ -1,462 +1,360 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Contract Bid Tracker</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f7fb;
-      margin: 0;
-      color: #222;
-    }
+<meta charset="UTF-8">
+<title>Contract Puzzle Board</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    header {
-      background: #111827;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f4f6;
+}
 
-    .container {
-      max-width: 1200px;
-      margin: auto;
-      padding: 20px;
-    }
+header {
+  background: #111827;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
 
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 15px;
-      margin-bottom: 20px;
-    }
+.container {
+  padding: 20px;
+}
 
-    .card {
-      background: white;
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
+form {
+  background: white;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.08);
+}
 
-    .card h3 {
-      margin: 0;
-      font-size: 14px;
-      color: #666;
-    }
+input, select, textarea, button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
 
-    .card p {
-      font-size: 26px;
-      font-weight: bold;
-      margin: 8px 0 0;
-    }
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
 
-    form, .contract {
-      background: white;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
 
-    input, select, textarea, button {
-      width: 100%;
-      padding: 10px;
-      margin: 6px 0 12px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      font-size: 14px;
-      box-sizing: border-box;
-    }
+.board {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 20px;
+}
 
-    textarea {
-      min-height: 70px;
-    }
+.column {
+  min-width: 280px;
+  background: #e5e7eb;
+  border-radius: 14px;
+  padding: 12px;
+}
 
-    button {
-      background: #2563eb;
-      color: white;
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-    }
+.column h2 {
+  text-align: center;
+  font-size: 16px;
+}
 
-    button:hover {
-      background: #1e40af;
-    }
+.card {
+  position: relative;
+  background: white;
+  padding: 16px;
+  margin: 14px 0;
+  border-radius: 18px;
+  cursor: grab;
+  box-shadow: 0 4px 10px rgba(0,0,0,.12);
+}
 
-    .danger {
-      background: #dc2626;
-    }
+/* puzzle knobs */
+.card::before {
+  content: "";
+  position: absolute;
+  top: 35%;
+  left: -13px;
+  width: 26px;
+  height: 26px;
+  background: white;
+  border-radius: 50%;
+}
 
-    .danger:hover {
-      background: #991b1b;
-    }
+.card::after {
+  content: "";
+  position: absolute;
+  top: 35%;
+  right: -13px;
+  width: 26px;
+  height: 26px;
+  background: white;
+  border-radius: 50%;
+}
 
-    .success {
-      background: #16a34a;
-    }
+.card h3 {
+  margin: 0 0 8px;
+}
 
-    .success:hover {
-      background: #166534;
-    }
+.small {
+  font-size: 13px;
+  color: #555;
+}
 
-    .row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  justify-content: center;
+  align-items: center;
+  z-index: 99;
+}
 
-    .contract h2 {
-      margin-top: 0;
-    }
+.modal-content {
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+  max-width: 700px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
 
-    .badge {
-      display: inline-block;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: #e5e7eb;
-      margin-bottom: 10px;
-      font-size: 13px;
-    }
+.actions {
+  display: flex;
+  gap: 10px;
+}
 
-    .checklist label {
-      display: block;
-      margin: 6px 0;
-    }
-
-    .small {
-      font-size: 13px;
-      color: #666;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .actions button {
-      width: auto;
-      padding: 10px 16px;
-    }
-
-    .searchbar {
-      margin-bottom: 20px;
-    }
-  </style>
+.actions button {
+  width: auto;
+}
+</style>
 </head>
+
 <body>
 
 <header>
-  <h1>Government Contract Bid Tracker</h1>
-  <p>Track bids, proposal dates, subcontractors, emails, submissions, invoices, and contract status.</p>
+  <h1>🧩 Contract Puzzle Board</h1>
+  <p>Track bids from interested → submitted → won → completed</p>
 </header>
 
 <div class="container">
 
-  <div class="cards">
-    <div class="card">
-      <h3>Total Opportunities</h3>
-      <p id="totalCount">0</p>
-    </div>
-    <div class="card">
-      <h3>Submitted</h3>
-      <p id="submittedCount">0</p>
-    </div>
-    <div class="card">
-      <h3>Awarded</h3>
-      <p id="awardedCount">0</p>
-    </div>
-    <div class="card">
-      <h3>Pipeline Value</h3>
-      <p id="pipelineValue">$0</p>
-    </div>
+<form id="contractForm">
+  <h2>Add Contract / Bid</h2>
+
+  <div class="row">
+    <input id="title" placeholder="Contract Title" required>
+    <input id="solicitation" placeholder="Solicitation Number">
+    <input id="agency" placeholder="Agency">
+    <select id="status">
+      <option>Interested</option>
+      <option>In Progress</option>
+      <option>Submitted</option>
+      <option>Won / Manage</option>
+      <option>No Longer Considering</option>
+      <option>Completed</option>
+    </select>
+    <input id="dueDate" type="date">
+    <input id="startDate" type="date">
+    <input id="endDate" type="date">
+    <input id="value" type="number" placeholder="Estimated Value">
+    <input id="cost" type="number" placeholder="Estimated Cost">
+    <input id="subName" placeholder="Subcontractor Name">
+    <input id="subPhone" placeholder="Subcontractor Phone">
+    <input id="subEmail" placeholder="Subcontractor Email">
   </div>
 
-  <form id="contractForm">
-    <h2>Add New Contract / Bid</h2>
+  <textarea id="notes" placeholder="Proposal notes, emails, submission notes, invoice notes, requirements, etc."></textarea>
 
-    <div class="row">
-      <div>
-        <label>Solicitation / Contract Number</label>
-        <input id="solicitation" required placeholder="Example: N6471026Q0008">
-      </div>
+  <button type="submit">Add Puzzle Card</button>
+</form>
 
-      <div>
-        <label>Agency / Customer</label>
-        <input id="agency" placeholder="Example: US Navy">
-      </div>
+<div class="actions">
+  <button onclick="exportData()">Export Backup</button>
+  <button onclick="document.getElementById('importFile').click()">Import Backup</button>
+  <input type="file" id="importFile" style="display:none" onchange="importData(event)">
+</div>
 
-      <div>
-        <label>Contract Title</label>
-        <input id="title" placeholder="Example: Mamava Lactation Pod Installation">
-      </div>
+<br>
 
-      <div>
-        <label>Status</label>
-        <select id="status">
-          <option>Interested</option>
-          <option>Researching</option>
-          <option>Proposal Writing</option>
-          <option>Submitted</option>
-          <option>Clarification / Q&A</option>
-          <option>Awarded</option>
-          <option>Lost</option>
-          <option>In Progress</option>
-          <option>Invoice Sent</option>
-          <option>Paid</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Proposal Due Date</label>
-        <input id="dueDate" type="date">
-      </div>
-
-      <div>
-        <label>Submission Date</label>
-        <input id="submissionDate" type="date">
-      </div>
-
-      <div>
-        <label>Estimated Contract Value</label>
-        <input id="value" type="number" placeholder="25000">
-      </div>
-
-      <div>
-        <label>Estimated Cost</label>
-        <input id="cost" type="number" placeholder="17000">
-      </div>
-    </div>
-
-    <label>Important Notes</label>
-    <textarea id="notes" placeholder="Key requirements, site visit info, insurance, delivery, install date, attachments, etc."></textarea>
-
-    <label>Subcontractors Reached Out To</label>
-    <textarea id="subs" placeholder="ABC Movers - called John - waiting quote&#10;XYZ Electric - emailed Sarah - quoted $1,200"></textarea>
-
-    <label>Important Emails / Contacts</label>
-    <textarea id="emails" placeholder="KO: name@email.com&#10;Subcontractor: john@company.com&#10;Submission email: contracts@agency.gov"></textarea>
-
-    <label>Submission Notes</label>
-    <textarea id="submissionNotes" placeholder="Submitted through SAM.gov / emailed quote / confirmation number / time submitted"></textarea>
-
-    <button type="submit">Save Contract</button>
-  </form>
-
-  <input class="searchbar" id="search" placeholder="Search by solicitation, agency, title, subcontractor, or status..." oninput="renderContracts()">
-
-  <div class="actions">
-    <button onclick="exportData()" class="success">Export Backup</button>
-    <button onclick="document.getElementById('importFile').click()">Import Backup</button>
-    <input type="file" id="importFile" style="display:none" onchange="importData(event)">
-  </div>
-
-  <br>
-
-  <div id="contracts"></div>
+<div class="board" id="board"></div>
 
 </div>
 
+<div class="modal" id="modal">
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
 <script>
-  let contracts = JSON.parse(localStorage.getItem("contracts")) || [];
-  let editIndex = null;
+const statuses = [
+  "Interested",
+  "In Progress",
+  "Submitted",
+  "Won / Manage",
+  "No Longer Considering",
+  "Completed"
+];
 
-  const form = document.getElementById("contractForm");
+let contracts = JSON.parse(localStorage.getItem("contracts")) || [];
 
-  form.addEventListener("submit", function(e) {
-    e.preventDefault();
+document.getElementById("contractForm").addEventListener("submit", e => {
+  e.preventDefault();
 
-    const contract = {
-      solicitation: document.getElementById("solicitation").value,
-      agency: document.getElementById("agency").value,
-      title: document.getElementById("title").value,
-      status: document.getElementById("status").value,
-      dueDate: document.getElementById("dueDate").value,
-      submissionDate: document.getElementById("submissionDate").value,
-      value: Number(document.getElementById("value").value || 0),
-      cost: Number(document.getElementById("cost").value || 0),
-      notes: document.getElementById("notes").value,
-      subs: document.getElementById("subs").value,
-      emails: document.getElementById("emails").value,
-      submissionNotes: document.getElementById("submissionNotes").value,
-      checklist: {
-        readSolicitation: false,
-        foundSubs: false,
-        gotQuotes: false,
-        pricedBid: false,
-        wroteProposal: false,
-        submitted: false,
-        followedUp: false,
-        invoiced: false,
-        paid: false
-      }
-    };
-
-    if (editIndex !== null) {
-      contract.checklist = contracts[editIndex].checklist || contract.checklist;
-      contracts[editIndex] = contract;
-      editIndex = null;
-    } else {
-      contracts.push(contract);
-    }
-
-    saveAndRender();
-    form.reset();
+  contracts.push({
+    id: Date.now(),
+    title: title.value,
+    solicitation: solicitation.value,
+    agency: agency.value,
+    status: status.value,
+    dueDate: dueDate.value,
+    startDate: startDate.value,
+    endDate: endDate.value,
+    value: value.value,
+    cost: cost.value,
+    subName: subName.value,
+    subPhone: subPhone.value,
+    subEmail: subEmail.value,
+    notes: notes.value
   });
 
-  function saveAndRender() {
-    localStorage.setItem("contracts", JSON.stringify(contracts));
-    renderContracts();
-    updateDashboard();
+  save();
+  e.target.reset();
+});
+
+function save() {
+  localStorage.setItem("contracts", JSON.stringify(contracts));
+  render();
+}
+
+function render() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+
+  statuses.forEach(statusName => {
+    const col = document.createElement("div");
+    col.className = "column";
+    col.ondragover = e => e.preventDefault();
+    col.ondrop = e => dropCard(e, statusName);
+
+    col.innerHTML = `<h2>${statusName}</h2>`;
+
+    contracts.filter(c => c.status === statusName).forEach(c => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.draggable = true;
+      card.ondragstart = e => e.dataTransfer.setData("id", c.id);
+      card.onclick = () => openModal(c.id);
+
+      const profit = Number(c.value || 0) - Number(c.cost || 0);
+
+      card.innerHTML = `
+        <h3>🧩 ${c.title}</h3>
+        <div class="small"><strong>Due:</strong> ${c.dueDate || "No due date"}</div>
+        <div class="small"><strong>Work:</strong> ${c.startDate || "?"} → ${c.endDate || "?"}</div>
+        <div class="small"><strong>Agency:</strong> ${c.agency || "N/A"}</div>
+        <div class="small"><strong>Sub:</strong> ${c.subName || "Not assigned"}</div>
+        <div class="small"><strong>Profit:</strong> $${profit.toLocaleString()}</div>
+      `;
+
+      col.appendChild(card);
+    });
+
+    board.appendChild(col);
+  });
+}
+
+function dropCard(e, newStatus) {
+  const id = Number(e.dataTransfer.getData("id"));
+  const contract = contracts.find(c => c.id === id);
+  contract.status = newStatus;
+  save();
+}
+
+function openModal(id) {
+  const c = contracts.find(x => x.id === id);
+  const profit = Number(c.value || 0) - Number(c.cost || 0);
+
+  document.getElementById("modalContent").innerHTML = `
+    <h2>🧩 ${c.title}</h2>
+    <p><strong>Status:</strong> ${c.status}</p>
+    <p><strong>Solicitation:</strong> ${c.solicitation}</p>
+    <p><strong>Agency:</strong> ${c.agency}</p>
+    <p><strong>Proposal Due Date:</strong> ${c.dueDate}</p>
+    <p><strong>Contract Work Period:</strong> ${c.startDate} to ${c.endDate}</p>
+    <p><strong>Estimated Value:</strong> $${Number(c.value || 0).toLocaleString()}</p>
+    <p><strong>Estimated Cost:</strong> $${Number(c.cost || 0).toLocaleString()}</p>
+    <p><strong>Estimated Profit:</strong> $${profit.toLocaleString()}</p>
+
+    <hr>
+
+    <h3>Subcontractor</h3>
+    <p><strong>Name:</strong> ${c.subName}</p>
+    <p><strong>Phone:</strong> ${c.subPhone}</p>
+    <p><strong>Email:</strong> ${c.subEmail}</p>
+
+    <hr>
+
+    <h3>Notes</h3>
+    <p>${(c.notes || "No notes entered.").replace(/\n/g, "<br>")}</p>
+
+    <div class="actions">
+      <button onclick="deleteContract(${c.id})">Delete</button>
+      <button onclick="closeModal()">Close</button>
+    </div>
+  `;
+
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+function deleteContract(id) {
+  if (confirm("Delete this contract?")) {
+    contracts = contracts.filter(c => c.id !== id);
+    closeModal();
+    save();
   }
+}
 
-  function updateDashboard() {
-    document.getElementById("totalCount").textContent = contracts.length;
-    document.getElementById("submittedCount").textContent =
-      contracts.filter(c => c.status === "Submitted").length;
-    document.getElementById("awardedCount").textContent =
-      contracts.filter(c => c.status === "Awarded").length;
+function exportData() {
+  const blob = new Blob([JSON.stringify(contracts, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "contract-puzzle-board-backup.json";
+  a.click();
+}
 
-    const totalValue = contracts.reduce((sum, c) => sum + Number(c.value || 0), 0);
-    document.getElementById("pipelineValue").textContent =
-      "$" + totalValue.toLocaleString();
-  }
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
 
-  function renderContracts() {
-    const container = document.getElementById("contracts");
-    const search = document.getElementById("search").value.toLowerCase();
+  const reader = new FileReader();
+  reader.onload = e => {
+    contracts = JSON.parse(e.target.result);
+    save();
+  };
+  reader.readAsText(file);
+}
 
-    container.innerHTML = "";
-
-    contracts
-      .filter(c => JSON.stringify(c).toLowerCase().includes(search))
-      .forEach((c, index) => {
-        const profit = Number(c.value || 0) - Number(c.cost || 0);
-
-        const div = document.createElement("div");
-        div.className = "contract";
-
-        div.innerHTML = `
-          <span class="badge">${c.status}</span>
-          <h2>${c.title || "Untitled Contract"}</h2>
-          <p><strong>Solicitation:</strong> ${c.solicitation}</p>
-          <p><strong>Agency:</strong> ${c.agency}</p>
-          <p><strong>Proposal Due:</strong> ${c.dueDate || "Not entered"}</p>
-          <p><strong>Submitted:</strong> ${c.submissionDate || "Not submitted yet"}</p>
-          <p><strong>Value:</strong> $${Number(c.value || 0).toLocaleString()}</p>
-          <p><strong>Estimated Cost:</strong> $${Number(c.cost || 0).toLocaleString()}</p>
-          <p><strong>Estimated Profit:</strong> $${profit.toLocaleString()}</p>
-
-          <h3>Proposal Checklist</h3>
-          <div class="checklist">
-            ${checkItem(index, "readSolicitation", "Read solicitation")}
-            ${checkItem(index, "foundSubs", "Found subcontractors")}
-            ${checkItem(index, "gotQuotes", "Received subcontractor quotes")}
-            ${checkItem(index, "pricedBid", "Priced bid")}
-            ${checkItem(index, "wroteProposal", "Wrote proposal")}
-            ${checkItem(index, "submitted", "Submitted proposal")}
-            ${checkItem(index, "followedUp", "Followed up")}
-            ${checkItem(index, "invoiced", "Invoice sent")}
-            ${checkItem(index, "paid", "Paid")}
-          </div>
-
-          <h3>Important Notes</h3>
-          <p>${formatText(c.notes)}</p>
-
-          <h3>Subcontractors Reached Out To</h3>
-          <p>${formatText(c.subs)}</p>
-
-          <h3>Emails / Contacts</h3>
-          <p>${formatText(c.emails)}</p>
-
-          <h3>Submission Notes</h3>
-          <p>${formatText(c.submissionNotes)}</p>
-
-          <div class="actions">
-            <button onclick="editContract(${index})">Edit</button>
-            <button class="danger" onclick="deleteContract(${index})">Delete</button>
-          </div>
-        `;
-
-        container.appendChild(div);
-      });
-
-    updateDashboard();
-  }
-
-  function checkItem(index, key, label) {
-    const checked = contracts[index].checklist?.[key] ? "checked" : "";
-    return `
-      <label>
-        <input type="checkbox" ${checked} onchange="toggleCheck(${index}, '${key}')">
-        ${label}
-      </label>
-    `;
-  }
-
-  function toggleCheck(index, key) {
-    contracts[index].checklist[key] = !contracts[index].checklist[key];
-    saveAndRender();
-  }
-
-  function formatText(text) {
-    if (!text) return "<span class='small'>Nothing entered.</span>";
-    return text.replace(/\n/g, "<br>");
-  }
-
-  function editContract(index) {
-    const c = contracts[index];
-
-    document.getElementById("solicitation").value = c.solicitation;
-    document.getElementById("agency").value = c.agency;
-    document.getElementById("title").value = c.title;
-    document.getElementById("status").value = c.status;
-    document.getElementById("dueDate").value = c.dueDate;
-    document.getElementById("submissionDate").value = c.submissionDate;
-    document.getElementById("value").value = c.value;
-    document.getElementById("cost").value = c.cost;
-    document.getElementById("notes").value = c.notes;
-    document.getElementById("subs").value = c.subs;
-    document.getElementById("emails").value = c.emails;
-    document.getElementById("submissionNotes").value = c.submissionNotes;
-
-    editIndex = index;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function deleteContract(index) {
-    if (confirm("Delete this contract?")) {
-      contracts.splice(index, 1);
-      saveAndRender();
-    }
-  }
-
-  function exportData() {
-    const data = JSON.stringify(contracts, null, 2);
-    const blob = new Blob([data], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "contract-tracker-backup.json";
-    a.click();
-  }
-
-  function importData(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-
-    reader.onload = function(e) {
-      contracts = JSON.parse(e.target.result);
-      saveAndRender();
-    };
-
-    reader.readAsText(file);
-  }
-
-  renderContracts();
+render();
 </script>
 
 </body>
