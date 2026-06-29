@@ -2,146 +2,247 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Contract and Proposals</title>
+<title>Contract and Proposal</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f3f4f6;
-}
-
-header {
-  background: #111827;
-  color: white;
-  padding: 20px;
-  text-align: center;
-}
-
-.container {
-  padding: 20px;
-}
-
-form {
-  background: white;
-  padding: 18px;
-  border-radius: 14px;
-  margin-bottom: 20px;
-  box-shadow: 0 3px 10px rgba(0,0,0,.08);
-}
-
-input, select, textarea, button {
-  width: 100%;
-  padding: 10px;
-  margin: 6px 0 12px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+* {
   box-sizing: border-box;
 }
 
-button {
-  background: #2563eb;
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #1f2937;
+}
+
+header {
+  background: linear-gradient(135deg, #111827, #1e3a8a);
   color: white;
-  border: none;
+  padding: 24px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+header p {
+  margin: 6px 0 0;
+  opacity: 0.9;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+}
+
+.tab {
+  background: white;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  padding: 10px 16px;
+  border-radius: 999px;
   cursor: pointer;
   font-weight: bold;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
+.tab.active {
+  background: #2563eb;
+  color: white;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: bold;
+  background: #2563eb;
+  color: white;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+.secondary {
+  background: #374151;
+}
+
+.danger {
+  background: #dc2626;
+}
+
+.container {
+  padding: 0 24px 24px;
 }
 
 .board {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   overflow-x: auto;
   padding-bottom: 20px;
 }
 
 .column {
-  min-width: 280px;
+  min-width: 285px;
   background: #e5e7eb;
-  border-radius: 14px;
-  padding: 12px;
+  border-radius: 18px;
+  padding: 14px;
+  min-height: 520px;
 }
 
 .column h2 {
-  text-align: center;
   font-size: 16px;
+  text-align: center;
+  margin: 4px 0 14px;
 }
 
 .card {
   position: relative;
   background: white;
   padding: 16px;
-  margin: 14px 0;
+  margin: 16px 0;
   border-radius: 18px;
   cursor: grab;
-  box-shadow: 0 4px 10px rgba(0,0,0,.12);
+  box-shadow: 0 6px 16px rgba(0,0,0,.12);
+  border-left: 6px solid #2563eb;
 }
 
-/* puzzle knobs */
+.card:active {
+  cursor: grabbing;
+}
+
 .card::before {
   content: "";
   position: absolute;
-  top: 35%;
+  top: 38%;
   left: -13px;
   width: 26px;
   height: 26px;
   background: white;
   border-radius: 50%;
+  box-shadow: inset -2px 0 3px rgba(0,0,0,.08);
 }
 
 .card::after {
   content: "";
   position: absolute;
-  top: 35%;
+  top: 38%;
   right: -13px;
   width: 26px;
   height: 26px;
   background: white;
   border-radius: 50%;
+  box-shadow: inset 2px 0 3px rgba(0,0,0,.08);
 }
 
 .card h3 {
   margin: 0 0 8px;
+  font-size: 16px;
 }
 
 .small {
   font-size: 13px;
-  color: #555;
+  color: #4b5563;
+  margin: 4px 0;
+}
+
+.deadline-badge {
+  display: inline-block;
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  margin-top: 8px;
 }
 
 .modal {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.5);
+  background: rgba(0,0,0,.55);
   justify-content: center;
   align-items: center;
-  z-index: 99;
+  z-index: 100;
 }
 
 .modal-content {
   background: white;
-  padding: 22px;
-  border-radius: 16px;
-  max-width: 700px;
-  width: 90%;
+  width: min(760px, 92vw);
   max-height: 90vh;
   overflow-y: auto;
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: 0 20px 40px rgba(0,0,0,.25);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  margin: 6px 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+textarea {
+  min-height: 90px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: bold;
 }
 
 .actions {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
 }
 
-.actions button {
-  width: auto;
+.deadline-list {
+  background: white;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+}
+
+.deadline-item {
+  border-left: 6px solid #2563eb;
+  padding: 14px;
+  margin: 12px 0;
+  background: #f9fafb;
+  border-radius: 12px;
+}
+
+.hidden {
+  display: none;
+}
+
+@media(max-width: 700px) {
+  header h1 {
+    font-size: 24px;
+  }
 }
 </style>
 </head>
@@ -149,56 +250,125 @@ button {
 <body>
 
 <header>
-  <h1>🧩 Contract Puzzle Board</h1>
-  <p>Track bids from interested → submitted → won → completed</p>
+  <h1>Contract and Proposal</h1>
+  <p>Manage bids, deadlines, subcontractors, submissions, and awarded contracts.</p>
 </header>
 
-<div class="container">
-
-<form id="contractForm">
-  <h2>Add Contract / Bid</h2>
-
-  <div class="row">
-    <input id="title" placeholder="Contract Title" required>
-    <input id="solicitation" placeholder="Solicitation Number">
-    <input id="agency" placeholder="Agency">
-    <select id="status">
-      <option>Interested</option>
-      <option>In Progress</option>
-      <option>Submitted</option>
-      <option>Won / Manage</option>
-      <option>No Longer Considering</option>
-      <option>Completed</option>
-    </select>
-    <input id="dueDate" type="date">
-    <input id="startDate" type="date">
-    <input id="endDate" type="date">
-    <input id="value" type="number" placeholder="Estimated Value">
-    <input id="cost" type="number" placeholder="Estimated Cost">
-    <input id="subName" placeholder="Subcontractor Name">
-    <input id="subPhone" placeholder="Subcontractor Phone">
-    <input id="subEmail" placeholder="Subcontractor Email">
+<div class="topbar">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('board')">Kanban Board</button>
+    <button class="tab" onclick="showTab('deadlines')">Deadlines</button>
   </div>
 
-  <textarea id="notes" placeholder="Proposal notes, emails, submission notes, invoice notes, requirements, etc."></textarea>
-
-  <button type="submit">Add Puzzle Card</button>
-</form>
-
-<div class="actions">
-  <button onclick="exportData()">Export Backup</button>
-  <button onclick="document.getElementById('importFile').click()">Import Backup</button>
-  <input type="file" id="importFile" style="display:none" onchange="importData(event)">
+  <div class="actions">
+    <button onclick="openAddModal()">+ Add Contract</button>
+    <button class="secondary" onclick="exportData()">Export Backup</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
+    <input type="file" id="importFile" style="display:none" onchange="importData(event)">
+  </div>
 </div>
 
-<br>
+<div class="container">
+  <div id="boardView">
+    <div class="board" id="board"></div>
+  </div>
 
-<div class="board" id="board"></div>
-
+  <div id="deadlineView" class="hidden">
+    <div class="deadline-list">
+      <h2>Upcoming Deadlines</h2>
+      <p class="small">Sorted by proposal due date first.</p>
+      <div id="deadlineList"></div>
+    </div>
+  </div>
 </div>
 
-<div class="modal" id="modal">
-  <div class="modal-content" id="modalContent"></div>
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <h2>Add Contract</h2>
+
+    <form id="contractForm">
+      <div class="row">
+        <div>
+          <label>Contract Title</label>
+          <input id="title" required placeholder="Mamava Pod Installation">
+        </div>
+
+        <div>
+          <label>Solicitation Number</label>
+          <input id="solicitation" placeholder="N6471026Q0008">
+        </div>
+
+        <div>
+          <label>Agency</label>
+          <input id="agency" placeholder="US Navy">
+        </div>
+
+        <div>
+          <label>Status</label>
+          <select id="status">
+            <option>Interested</option>
+            <option>In Progress</option>
+            <option>Submitted</option>
+            <option>Won / Manage</option>
+            <option>No Longer Considering</option>
+            <option>Completed</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Proposal Due Date</label>
+          <input id="dueDate" type="date">
+        </div>
+
+        <div>
+          <label>Contract Start Date</label>
+          <input id="startDate" type="date">
+        </div>
+
+        <div>
+          <label>Contract End Date</label>
+          <input id="endDate" type="date">
+        </div>
+
+        <div>
+          <label>Estimated Contract Value</label>
+          <input id="value" type="number" placeholder="25000">
+        </div>
+
+        <div>
+          <label>Estimated Cost</label>
+          <input id="cost" type="number" placeholder="17000">
+        </div>
+
+        <div>
+          <label>Subcontractor Name</label>
+          <input id="subName" placeholder="ABC Movers">
+        </div>
+
+        <div>
+          <label>Subcontractor Phone</label>
+          <input id="subPhone" placeholder="555-555-5555">
+        </div>
+
+        <div>
+          <label>Subcontractor Email</label>
+          <input id="subEmail" placeholder="name@company.com">
+        </div>
+      </div>
+
+      <label>Notes</label>
+      <textarea id="notes" placeholder="Proposal notes, emails sent, submission notes, subcontractor quotes, invoice notes, requirements, etc."></textarea>
+
+      <div class="actions">
+        <button type="submit">Save Contract</button>
+        <button type="button" class="secondary" onclick="closeAddModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="detailModal">
+  <div class="modal-content" id="detailContent"></div>
 </div>
 
 <script>
@@ -213,28 +383,32 @@ const statuses = [
 
 let contracts = JSON.parse(localStorage.getItem("contracts")) || [];
 
-document.getElementById("contractForm").addEventListener("submit", e => {
+const form = document.getElementById("contractForm");
+
+form.addEventListener("submit", function(e) {
   e.preventDefault();
 
-  contracts.push({
+  const newContract = {
     id: Date.now(),
-    title: title.value,
-    solicitation: solicitation.value,
-    agency: agency.value,
-    status: status.value,
-    dueDate: dueDate.value,
-    startDate: startDate.value,
-    endDate: endDate.value,
-    value: value.value,
-    cost: cost.value,
-    subName: subName.value,
-    subPhone: subPhone.value,
-    subEmail: subEmail.value,
-    notes: notes.value
-  });
+    title: document.getElementById("title").value,
+    solicitation: document.getElementById("solicitation").value,
+    agency: document.getElementById("agency").value,
+    status: document.getElementById("status").value,
+    dueDate: document.getElementById("dueDate").value,
+    startDate: document.getElementById("startDate").value,
+    endDate: document.getElementById("endDate").value,
+    value: document.getElementById("value").value,
+    cost: document.getElementById("cost").value,
+    subName: document.getElementById("subName").value,
+    subPhone: document.getElementById("subPhone").value,
+    subEmail: document.getElementById("subEmail").value,
+    notes: document.getElementById("notes").value
+  };
 
+  contracts.push(newContract);
   save();
-  e.target.reset();
+  form.reset();
+  closeAddModal();
 });
 
 function save() {
@@ -243,60 +417,136 @@ function save() {
 }
 
 function render() {
+  renderBoard();
+  renderDeadlines();
+}
+
+function renderBoard() {
   const board = document.getElementById("board");
   board.innerHTML = "";
 
   statuses.forEach(statusName => {
     const col = document.createElement("div");
     col.className = "column";
-    col.ondragover = e => e.preventDefault();
-    col.ondrop = e => dropCard(e, statusName);
+
+    col.addEventListener("dragover", function(e) {
+      e.preventDefault();
+    });
+
+    col.addEventListener("drop", function(e) {
+      e.preventDefault();
+      const id = Number(e.dataTransfer.getData("text/plain"));
+      const contract = contracts.find(c => c.id === id);
+      if (contract) {
+        contract.status = statusName;
+        save();
+      }
+    });
 
     col.innerHTML = `<h2>${statusName}</h2>`;
 
-    contracts.filter(c => c.status === statusName).forEach(c => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.draggable = true;
-      card.ondragstart = e => e.dataTransfer.setData("id", c.id);
-      card.onclick = () => openModal(c.id);
+    contracts
+      .filter(c => c.status === statusName)
+      .forEach(c => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.draggable = true;
 
-      const profit = Number(c.value || 0) - Number(c.cost || 0);
+        card.addEventListener("dragstart", function(e) {
+          e.dataTransfer.setData("text/plain", c.id);
+        });
 
-      card.innerHTML = `
-        <h3>🧩 ${c.title}</h3>
-        <div class="small"><strong>Due:</strong> ${c.dueDate || "No due date"}</div>
-        <div class="small"><strong>Work:</strong> ${c.startDate || "?"} → ${c.endDate || "?"}</div>
-        <div class="small"><strong>Agency:</strong> ${c.agency || "N/A"}</div>
-        <div class="small"><strong>Sub:</strong> ${c.subName || "Not assigned"}</div>
-        <div class="small"><strong>Profit:</strong> $${profit.toLocaleString()}</div>
-      `;
+        card.addEventListener("click", function() {
+          openDetailModal(c.id);
+        });
 
-      col.appendChild(card);
-    });
+        const profit = Number(c.value || 0) - Number(c.cost || 0);
+
+        card.innerHTML = `
+          <h3>🧩 ${c.title || "Untitled Contract"}</h3>
+          <div class="small"><strong>Solicitation:</strong> ${c.solicitation || "N/A"}</div>
+          <div class="small"><strong>Agency:</strong> ${c.agency || "N/A"}</div>
+          <div class="small"><strong>Proposal Due:</strong> ${formatDate(c.dueDate)}</div>
+          <div class="small"><strong>Work:</strong> ${formatDate(c.startDate)} → ${formatDate(c.endDate)}</div>
+          <div class="small"><strong>Sub:</strong> ${c.subName || "Not assigned"}</div>
+          <div class="small"><strong>Profit:</strong> $${profit.toLocaleString()}</div>
+          ${deadlineBadge(c.dueDate)}
+        `;
+
+        col.appendChild(card);
+      });
 
     board.appendChild(col);
   });
 }
 
-function dropCard(e, newStatus) {
-  const id = Number(e.dataTransfer.getData("id"));
-  const contract = contracts.find(c => c.id === id);
-  contract.status = newStatus;
-  save();
+function renderDeadlines() {
+  const list = document.getElementById("deadlineList");
+  list.innerHTML = "";
+
+  const sorted = [...contracts]
+    .filter(c => c.dueDate)
+    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+  if (sorted.length === 0) {
+    list.innerHTML = "<p>No deadlines entered yet.</p>";
+    return;
+  }
+
+  sorted.forEach(c => {
+    const item = document.createElement("div");
+    item.className = "deadline-item";
+
+    item.innerHTML = `
+      <h3>${c.title || "Untitled Contract"}</h3>
+      <p><strong>Proposal Due:</strong> ${formatDate(c.dueDate)}</p>
+      <p><strong>Status:</strong> ${c.status}</p>
+      <p><strong>Agency:</strong> ${c.agency || "N/A"}</p>
+      <p><strong>Work Period:</strong> ${formatDate(c.startDate)} → ${formatDate(c.endDate)}</p>
+      <p><strong>Subcontractor:</strong> ${c.subName || "Not assigned"}</p>
+      <button onclick="openDetailModal(${c.id})">Open Details</button>
+    `;
+
+    list.appendChild(item);
+  });
 }
 
-function openModal(id) {
+function deadlineBadge(dateStr) {
+  if (!dateStr) return "";
+
+  const today = new Date();
+  const due = new Date(dateStr + "T00:00:00");
+  const diff = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+
+  if (diff < 0) return `<span class="deadline-badge">Past due</span>`;
+  if (diff === 0) return `<span class="deadline-badge">Due today</span>`;
+  if (diff <= 7) return `<span class="deadline-badge">Due in ${diff} days</span>`;
+  return "";
+}
+
+function openDetailModal(id) {
   const c = contracts.find(x => x.id === id);
+  if (!c) return;
+
   const profit = Number(c.value || 0) - Number(c.cost || 0);
 
-  document.getElementById("modalContent").innerHTML = `
-    <h2>🧩 ${c.title}</h2>
+  document.getElementById("detailContent").innerHTML = `
+    <h2>🧩 ${c.title || "Untitled Contract"}</h2>
+
     <p><strong>Status:</strong> ${c.status}</p>
-    <p><strong>Solicitation:</strong> ${c.solicitation}</p>
-    <p><strong>Agency:</strong> ${c.agency}</p>
-    <p><strong>Proposal Due Date:</strong> ${c.dueDate}</p>
-    <p><strong>Contract Work Period:</strong> ${c.startDate} to ${c.endDate}</p>
+    <p><strong>Solicitation Number:</strong> ${c.solicitation || "N/A"}</p>
+    <p><strong>Agency:</strong> ${c.agency || "N/A"}</p>
+
+    <hr>
+
+    <h3>Dates</h3>
+    <p><strong>Proposal Due Date:</strong> ${formatDate(c.dueDate)}</p>
+    <p><strong>Contract Start Date:</strong> ${formatDate(c.startDate)}</p>
+    <p><strong>Contract End Date:</strong> ${formatDate(c.endDate)}</p>
+
+    <hr>
+
+    <h3>Financials</h3>
     <p><strong>Estimated Value:</strong> $${Number(c.value || 0).toLocaleString()}</p>
     <p><strong>Estimated Cost:</strong> $${Number(c.cost || 0).toLocaleString()}</p>
     <p><strong>Estimated Profit:</strong> $${profit.toLocaleString()}</p>
@@ -304,41 +554,76 @@ function openModal(id) {
     <hr>
 
     <h3>Subcontractor</h3>
-    <p><strong>Name:</strong> ${c.subName}</p>
-    <p><strong>Phone:</strong> ${c.subPhone}</p>
-    <p><strong>Email:</strong> ${c.subEmail}</p>
+    <p><strong>Name:</strong> ${c.subName || "Not assigned"}</p>
+    <p><strong>Phone:</strong> ${c.subPhone || "N/A"}</p>
+    <p><strong>Email:</strong> ${c.subEmail || "N/A"}</p>
 
     <hr>
 
     <h3>Notes</h3>
-    <p>${(c.notes || "No notes entered.").replace(/\n/g, "<br>")}</p>
+    <p>${formatText(c.notes)}</p>
 
     <div class="actions">
-      <button onclick="deleteContract(${c.id})">Delete</button>
-      <button onclick="closeModal()">Close</button>
+      <button class="danger" onclick="deleteContract(${c.id})">Delete</button>
+      <button class="secondary" onclick="closeDetailModal()">Close</button>
     </div>
   `;
 
-  document.getElementById("modal").style.display = "flex";
+  document.getElementById("detailModal").style.display = "flex";
 }
 
-function closeModal() {
-  document.getElementById("modal").style.display = "none";
+function showTab(tab) {
+  document.getElementById("boardView").classList.toggle("hidden", tab !== "board");
+  document.getElementById("deadlineView").classList.toggle("hidden", tab !== "deadlines");
+
+  document.querySelectorAll(".tab").forEach(btn => btn.classList.remove("active"));
+
+  if (tab === "board") {
+    document.querySelectorAll(".tab")[0].classList.add("active");
+  } else {
+    document.querySelectorAll(".tab")[1].classList.add("active");
+  }
+}
+
+function openAddModal() {
+  document.getElementById("addModal").style.display = "flex";
+}
+
+function closeAddModal() {
+  document.getElementById("addModal").style.display = "none";
+}
+
+function closeDetailModal() {
+  document.getElementById("detailModal").style.display = "none";
 }
 
 function deleteContract(id) {
   if (confirm("Delete this contract?")) {
     contracts = contracts.filter(c => c.id !== id);
-    closeModal();
+    closeDetailModal();
     save();
   }
 }
 
+function formatDate(dateStr) {
+  if (!dateStr) return "Not entered";
+  const d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString("en-US");
+}
+
+function formatText(text) {
+  if (!text) return "No notes entered.";
+  return text.replace(/\n/g, "<br>");
+}
+
 function exportData() {
-  const blob = new Blob([JSON.stringify(contracts, null, 2)], {type: "application/json"});
+  const blob = new Blob([JSON.stringify(contracts, null, 2)], {
+    type: "application/json"
+  });
+
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "contract-puzzle-board-backup.json";
+  a.download = "contract-and-proposal-backup.json";
   a.click();
 }
 
@@ -347,10 +632,12 @@ function importData(event) {
   if (!file) return;
 
   const reader = new FileReader();
-  reader.onload = e => {
+
+  reader.onload = function(e) {
     contracts = JSON.parse(e.target.result);
     save();
   };
+
   reader.readAsText(file);
 }
 
